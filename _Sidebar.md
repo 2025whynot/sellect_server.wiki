@@ -6,26 +6,62 @@
 # ❓ Why?
 각 주차별로 "Why?"에 대한 내용을 정리합니다.
 
-## 1주차
-- 여기에 1주차 관련 "Why?" 내용을 작성합니다.
+<details>
+<summary>1주차</summary>
 
-## 2주차
-- 여기에 2주차 관련 "Why?" 내용을 작성합니다.
+- 항목 1: 이런 이유로 개선이 필요했습니다.
+- 항목 2: 여기서 문제가 발생했어요.
+- 항목 3: 해결 과정에서 깨달은 점.
 
-## 3주차
-- 여기에 3주차 관련 "Why?" 내용을 작성합니다.
+</details>
 
-## 4주차
-- 여기에 4주차 관련 "Why?" 내용을 작성합니다.
+<details>
+<summary>2주차</summary>
 
-## 5주차
-- 여기에 5주차 관련 "Why?" 내용을 작성합니다.
+- 항목 1: 새로운 도전 과제.
+- 항목 2: 성능 병목 현상 분석.
+- 항목 3: 최적화 방안 논의.
 
-## 6주차
-- 여기에 6주차 관련 "Why?" 내용을 작성합니다.
+</details>
 
-## 7주차
-- 여기에 7주차 관련 "Why?" 내용을 작성합니다.
+<details>
+<summary>3주차</summary>
 
-## 8주차
-- 여기에 8주차 관련 "Why?" 내용을 작성합니다.
+- 내용 추가 예정.
+
+</details>
+
+<details>
+<summary>4주차</summary>
+
+- 내용 추가 예정.
+
+</details>
+
+<details>
+<summary>5주차</summary>
+
+- 내용 추가 예정.
+
+</details>
+
+<details>
+<summary>6주차</summary>
+
+- 내용 추가 예정.
+
+</details>
+
+<details>
+<summary>7주차</summary>
+
+- 내용 추가 예정.
+
+</details>
+
+<details>
+<summary>8주차</summary>
+
+- 내용 추가 예정.
+
+</details>
