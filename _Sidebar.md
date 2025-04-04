@@ -1,5 +1,5 @@
 # 🛠 성능 개선
-[[성능개선] 선착순 쿠폰 성능 개선](https://github.com/2025whynot/sellect_server/wiki/%5B%EC%84%B1%EB%8A%A5%EA%B0%9C%EC%84%A0%5D-%EC%84%A0%EC%B0%A9%EC%88%9C-%EC%BF%A0%ED%8F%B0-%EC%84%B1%EB%8A%A5-%EA%B0%9C%EC%84%A0)<br>
+[선착순 쿠폰 성능 개선](https://github.com/2025whynot/sellect_server/wiki/%5B%EC%84%B1%EB%8A%A5%EA%B0%9C%EC%84%A0%5D-%EC%84%A0%EC%B0%A9%EC%88%9C-%EC%BF%A0%ED%8F%B0-%EC%84%B1%EB%8A%A5-%EA%B0%9C%EC%84%A0)<br>
 [검색어 자동완성 키워드 업데이트 Batch 성능 개선](https://github.com/2025whynot/sellect_server/wiki/%EA%B2%80%EC%83%89%EC%96%B4-%EC%9E%90%EB%8F%99%EC%99%84%EC%84%B1-%ED%82%A4%EC%9B%8C%EB%93%9C-%EC%97%85%EB%8D%B0%EC%9D%B4%ED%8A%B8-Batch-%EC%84%B1%EB%8A%A5-%EA%B0%9C%EC%84%A0)
 
 # 💥 트러블슈팅
