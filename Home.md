@@ -1,4 +1,6 @@
-# 🚀 Sellect
+<img width="220" alt="sellect_log" src="https://github.com/user-attachments/assets/e1ff1311-7f70-460f-a055-61b33c06009c" />
+<br>
+<br>
 
 # 📌 프로젝트 개요
 저희 팀은 쿠팡, 11번가, 무신사와 같은 국내 최상위 이커머스 플랫폼의 핵심 요구사항을 분석하여, 대규모 트래픽에서도 안정적인 성능 확보를 목표로 삼았습니다. 이를 위해 체계적인 3단계 고도화 과정을 거쳐 기능을 개발하였습니다.
