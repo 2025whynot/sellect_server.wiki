@@ -135,7 +135,7 @@ public JdbcBatchItemWriter<AutoCompleteKeywordEntity> autoCompleteKeywordWriter(
 <img width="700" alt="멀티쓰레드_batch" src="https://github.com/user-attachments/assets/86d76869-6405-440d-832a-3767530462a4" />
 
 
-이를 구현하기 위해 아래와 같이 Spring Batch에서 제공하는 Partitioner를 활용하였습니다.
+이를 구현하기 위해 아래와 같이 Spring Batch에서 제공하는 Partitioner를 활용하였습니다. 이는 각 쓰레드가 작업할 단위를 할당해주는 역할을 합니다.
 ```java
 public Partitioner searchLogPartitioner(  
     @Value("#{jobParameters['startDate']}") String startDateStr,  
