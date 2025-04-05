@@ -1,3 +1,6 @@
+<br>
+<br>
+
 ## 들어가며
 
 프로젝트에서 구현했던 검색어 자동완성 기능은 사용자가 자주 검색하는 인기 검색어 Top 10을 제안해주는 것이었습니다. 이를 위해 저희는 사용자가 검색 API를 호출할 때마다 검색 로그를 RDB에 적재하였습니다. 검색 로그에는 다음과 같은 내용이 포함되었습니다.
@@ -93,12 +96,13 @@ public JpaItemWriter<AutoCompleteKeywordEntity> autoCompleteKeywordWriter(
     return writer;
 }
 ```
+<br>
+<br>
 
 ## 1단계 성능 측정 결과
 
 MVP 단계에서 구현된 Batch의 성능을 측정해보았습니다. 결과적으로는 실행 속도가 너무 느려서 전체 데이터를 처리하는 데 걸리는 시간을 측정할 수는 없었습니다. 그래서 1,000만 개가 아닌 2만 개의 데이터를 기준으로 실행 시간을 측정하여 전체 데이터 처리 시간을 추산하였습니다. 결과는 **66.7시간**이 걸릴 것으로 추정되었습니다. (2만 개 기준은 대략 8분 정도 소요)
-![[spring_batch_v0_execution_time.png]]
-
+<img width="800" alt="spring_batch_v0_execution_time" src="https://github.com/user-attachments/assets/47b43291-babd-4e41-a19c-7d011b8132fe" />
 
 ## 성능 저하의 원인 및 개선 방법
 
