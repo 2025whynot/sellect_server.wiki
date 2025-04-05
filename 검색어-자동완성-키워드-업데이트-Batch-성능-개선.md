@@ -94,6 +94,65 @@ public JpaItemWriter<AutoCompleteKeywordEntity> autoCompleteKeywordWriter(
 }
 ```
 
-## 성능 측정 결과
+## 1단계 성능 측정 결과
+
+MVP 단계에서 구현된 Batch의 성능을 측정해보았습니다. 결과적으로는 실행 속도가 너무 느려서 전체 데이터를 처리하는 데 걸리는 시간을 측정할 수는 없었습니다. 그래서 1,000만 개가 아닌 2만 개의 데이터를 기준으로 실행 시간을 측정하여 전체 데이터 처리 시간을 추산하였습니다. 결과는 **66.7시간**이 걸릴 것으로 추정되었습니다. (2만 개 기준은 대략 8분 정도 소요)
+![[spring_batch_v0_execution_time.png]]
+
+
+## 성능 저하의 원인 및 개선 방법
+
+사실 JPA의 Dirty Checking 방식으로 업데이트를 진행했기 때문에 성능이 굉장히 좋지 않을 것이라 예상은 했지만, 이 정도까지 좋지 않을 것이라고는 예상하지 못했습니다. 
+ItemProcessor에서는 **AutoCompleteKeyword**의 데이터를 조회하고, 이를 영속성 컨텍스트로 관리하기 때문에 엔티티의 상태가 변경되면 Dirty Checking이 발생합니다. 만약 chunk size(=1000)만큼의  상태 변경이 감지됐다면 업데이트 쿼리가 1,000번 발생하게 될 것입니다. 이는 DB I/O가 1,000번 발생하는 셈입니다.
+
+그래서 성능 개선의 첫 단계로 시도했던 방법은 DB I/O를 줄이기 위해 **JpaItemWriter** 대신  **JdbcBatchItemWriter**를 사용하였습니다. 이를 통해 chunk size만큼 bulk insert 혹은 bulk update가 이루어지도록 했습니다.
+```java
+public JdbcBatchItemWriter<AutoCompleteKeywordEntity> autoCompleteKeywordWriter() {  
+    return new JdbcBatchItemWriterBuilder<AutoCompleteKeywordEntity>()  
+        .dataSource(dataSource)  
+        .sql("INSERT INTO auto_complete_keyword (keyword, frequency, created_at, updated_at) " +  
+            "VALUES (?, ?, ?, ?) " +  
+            "ON DUPLICATE KEY UPDATE frequency = frequency + VALUES(frequency), updated_at = VALUES(updated_at)")  
+        .itemPreparedStatementSetter((item, ps) -> {  
+            ps.setString(1, item.getKeyword());  
+            ps.setLong(2, item.getFrequency());  
+            ps.setObject(3, item.getCreatedAt());  
+            ps.setObject(4, item.getUpdatedAt());  
+        })        
+        .build();  
+}
+```
+
+그리고 이에 대한 성능 측정을 진행하였습니다. 결과는 약 **7.92**시간이었습니다. 실행 시간이 대폭적으로 줄어들었지만, 단순 업데이트 작업임을 생각한다면 만족스럽지 않은 결과입니다.
+
+그래서 추가적으로 멀티쓰레드 환경에서 Batch 작업이 병렬적으로 실행하였습니다. 핵심적으로는 1일 1,000만 개의 데이터를 6개로 분할하여 6개의 쓰레드가 각각 작업하도록 하였습니다. 
+<img width="700" alt="멀티쓰레드_batch" src="https://github.com/user-attachments/assets/86d76869-6405-440d-832a-3767530462a4" />
+
+
+이를 구현하기 위해 아래와 같이 Spring Batch에서 제공하는 Partitioner를 활용하였습니다.
+```java
+public Partitioner searchLogPartitioner(  
+    @Value("#{jobParameters['startDate']}") String startDateStr,  
+    @Value("#{jobParameters['endDate']}") String endDateStr) {  
+    return gridSize -> {  
+        LocalDateTime startDate = LocalDateTime.parse(startDateStr);  
+        LocalDateTime endDate = LocalDateTime.parse(endDateStr);  
+        long totalSeconds = ChronoUnit.SECONDS.between(startDate, endDate);  
+        long partitionSize = totalSeconds / gridSize;  
+  
+        Map<String, ExecutionContext> partitions = new HashMap<>();  
+        for (int i = 0; i < gridSize; i++) {  
+            LocalDateTime partitionStart = startDate.plusSeconds(i * partitionSize);  
+            LocalDateTime partitionEnd = (i == gridSize - 1) ? endDate : partitionStart.plusSeconds(partitionSize);  
+  
+            ExecutionContext context = new ExecutionContext();  
+            context.putString("partitionStart", partitionStart.toString());  
+            context.putString("partitionEnd", partitionEnd.toString());  
+            partitions.put("partition" + i, context);  
+        }        
+        return partitions;  
+    };
+}
+```
 
 
