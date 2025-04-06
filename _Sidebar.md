@@ -3,6 +3,7 @@
 [검색어 자동완성 키워드 업데이트 Batch 성능 개선(1)](https://github.com/2025whynot/sellect_server/wiki/%EA%B2%80%EC%83%89%EC%96%B4-%EC%9E%90%EB%8F%99%EC%99%84%EC%84%B1-%ED%82%A4%EC%9B%8C%EB%93%9C-%EC%97%85%EB%8D%B0%EC%9D%B4%ED%8A%B8-Batch-%EC%84%B1%EB%8A%A5-%EA%B0%9C%EC%84%A0-(1))
 
 # 💥 트러블슈팅
+[[트러블슈팅] 선착순 쿠폰 다운로드 중 연결 유실](https://github.com/2025whynot/sellect_server/wiki/%5B%ED%8A%B8%EB%9F%AC%EB%B8%94%EC%8A%88%ED%8C%85%5D-%EC%84%A0%EC%B0%A9%EC%88%9C-%EC%BF%A0%ED%8F%B0-%EB%8B%A4%EC%9A%B4%EB%A1%9C%EB%93%9C-%EC%A4%91-%EC%97%B0%EA%B2%B0-%EC%9C%A0%EC%8B%A4)
 
 # ❓ Why?
 
