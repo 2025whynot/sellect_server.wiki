@@ -8,7 +8,7 @@
 - 검색 결과 개수
 - 유저 식별자
 
-이를 기반으로 매일 인기 검색어 정보를 업데이트하는 Spring Batch를 개발함으로써 검색어 자동완성 기능을 구현할 수 있었습니다. 단순히 표현하자면 아래 그림처럼 SearchLog의 데이터를 AutoCompleteKeyword 테이블에 반영하는 것입니다.
+이를 기반으로 매일 인기 검색어 정보를 업데이트하는 Spring Batch를 개발함으로써 검색어 자동완성 기능을 구현할 수 있었습니다. 단순히 표현하자면 아래 그림처럼 `SearchLog`의 데이터를 `AutoCompleteKeyword` 테이블에 반영하는 것입니다.
 
 <img width="700" alt="검색어_자동완성_키워드" src="https://github.com/user-attachments/assets/c742dba8-6f3a-4c56-b2b0-ef2486d763ef" />
 
@@ -28,13 +28,13 @@
 
 구현한 Batch Step 구조는 위 그림과 같습니다.
 
-1. ItemReader에서는 **SearchLog**라는 테이블에서 데이터를 읽어 오는데, 이 때 필터링 과정을 거치게 됩니다. 한 명의 유저가 같은 키워드로 여러 번 검색하는 경우를 한 번으로 카운팅하기 위함이었습니다. 그 외에도 검색 결과가 존재하는 검색 로그만 필터링해서 온전한 검색어만 검색어 자동완성 정보에 반영되도록 하였습니다.
-2. ItemProcessor에서는 검색 로그 데이터의 키워드를 통해 해당하는 검색어 자동완성 키워드를 찾습니다. 이 때, 처음 검색된 키워드에 대해서는 새로운 레코드를 생성할 준비를 합니다. 그리고 검색 횟수(frequency)를 업데이트합니다.
-3. 이 작업을 chunk size만큼 반복한 후 ItemWriter는 업데이트된 레코드를 **AutoCompleteKeyword** 테이블에 반영합니다.
+1. `ItemReader`에서는 `SearchLog`라는 테이블에서 데이터를 읽어 오는데, 이 때 필터링 과정을 거치게 됩니다. 한 명의 유저가 같은 키워드로 여러 번 검색하는 경우를 한 번으로 카운팅하기 위함이었습니다. 그 외에도 검색 결과가 존재하는 검색 로그만 필터링해서 온전한 검색어만 검색어 자동완성 정보에 반영되도록 하였습니다.
+2. `ItemProcessor`에서는 검색 로그 데이터의 키워드를 통해 해당하는 검색어 자동완성 키워드를 찾습니다. 이 때, 처음 검색된 키워드에 대해서는 새로운 레코드를 생성할 준비를 합니다. 그리고 검색 횟수(frequency)를 업데이트합니다.
+3. 이 작업을 chunk size만큼 반복한 후 `ItemWriter`는 업데이트된 레코드를 `AutoCompleteKeyword` 테이블에 반영합니다.
 
 그리고 MVP 단계에서는 SpringBatch를 JPA를 이용해 구현하였습니다. 그래서 Dirty Checking 업데이트 방식을 통해 Batch가 실행되었습니다. 
 
-ItemReader, ItemProcessor, ItemWriter에 대한 코드를 간략하게 나타내면 다음과 같습니다.
+`ItemReader`, `ItemProcessor`, `ItemWriter`에 대한 코드를 간략하게 나타내면 다음과 같습니다.
 
 
 ```java
@@ -115,9 +115,9 @@ MVP 단계에서 구현된 Batch의 성능을 측정해보았습니다. 결과�
 ## 성능 저하의 원인 및 개선 방법
 
 사실 JPA의 Dirty Checking 방식으로 업데이트를 진행했기 때문에 성능이 굉장히 좋지 않을 것이라 예상은 했지만, 이 정도까지 좋지 않을 것이라고는 예상하지 못했습니다. 
-ItemProcessor에서는 **AutoCompleteKeyword**의 데이터를 조회하고, 이를 영속성 컨텍스트로 관리하기 때문에 엔티티의 상태가 변경되면 Dirty Checking이 발생합니다. 만약 chunk size(=1000)만큼의  상태 변경이 감지됐다면 업데이트 쿼리가 1,000번 발생하게 될 것입니다. 이는 DB I/O가 1,000번 발생하는 셈입니다.
+`ItemProcessor`에서는 `AutoCompleteKeyword`의 데이터를 조회하고, 이를 영속성 컨텍스트로 관리하기 때문에 엔티티의 상태가 변경되면 Dirty Checking이 발생합니다. 만약 chunk size(=1000)만큼의  상태 변경이 감지됐다면 업데이트 쿼리가 1,000번 발생하게 될 것입니다. 이는 DB I/O가 1,000번 발생하는 셈입니다.
 
-그래서 성능 개선의 첫 단계로 시도했던 방법은 DB I/O를 줄이기 위해 **JpaItemWriter** 대신  **JdbcBatchItemWriter**를 사용하였습니다. 이를 통해 chunk size만큼 bulk insert 혹은 bulk update가 이루어지도록 했습니다.
+그래서 성능 개선의 첫 단계로 시도했던 방법은 DB I/O를 줄이기 위해 `JpaItemWriter` 대신  `JdbcBatchItemWriter`를 사용하였습니다. 이를 통해 chunk size만큼 bulk insert 혹은 bulk update가 이루어지도록 했습니다.
 ```java
 public JdbcBatchItemWriter<AutoCompleteKeywordEntity> autoCompleteKeywordWriter() {  
     return new JdbcBatchItemWriterBuilder<AutoCompleteKeywordEntity>()  
@@ -144,7 +144,7 @@ public JdbcBatchItemWriter<AutoCompleteKeywordEntity> autoCompleteKeywordWriter(
 <br>
 <br>
 
-이를 구현하기 위해 아래와 같이 Spring Batch에서 제공하는 Partitioner를 활용하였습니다. 이는 각 쓰레드가 작업할 단위를 할당해주는 역할을 합니다.
+이를 구현하기 위해 아래와 같이 Spring Batch에서 제공하는 `Partitioner`를 활용하였습니다. 이는 각 쓰레드가 작업할 단위를 할당해주는 역할을 합니다.
 <br>
 ```java
 public Partitioner searchLogPartitioner(  
@@ -172,7 +172,7 @@ public Partitioner searchLogPartitioner(
 ```
 <br>
 
-그리고 멀티 쓰레드 환경에서 JdbcBatchItemWriter를 적용했을 때의 성능을 측정해보았습니다. 이전 결과보다 조금 더 나은 **4.03시간**이라는 결과가 나왔습니다. 역시나 줄어들긴 하였지만, 쓰레드를 6개나 사용한 것에 비해 실행 시간이 49% 밖에 감소하지 못했다는 점을 고려하면 다른 해결 방법을 시도해야 될 것 같다는 생각이 들었습니다.
+그리고 멀티 쓰레드 환경에서 `JdbcBatchItemWriter`를 적용했을 때의 성능을 측정해보았습니다. 이전 결과보다 조금 더 나은 **4.03시간**이라는 결과가 나왔습니다. 역시나 줄어들긴 하였지만, 쓰레드를 6개나 사용한 것에 비해 실행 시간이 49% 밖에 감소하지 못했다는 점을 고려하면 다른 해결 방법을 시도해야 될 것 같다는 생각이 들었습니다.
 
 <br>
 <br>
@@ -181,26 +181,26 @@ public Partitioner searchLogPartitioner(
 
 그런데 사실 지금까지 시도했던 방법은 잘못된 방법입니다. 문제 해결 과정을 고스란히 보여주기 위해 오류가 있는 부분을 짚고 넘어가지는 않았지만 앞선 방식들은 굉장한 비효율적인 문제를 내포하고 있고, 어떤 상황에서는 데이터 정합성에 문제를 일으키거나 에러를 발생시킬 수 있는 잘못된 방식입니다.
 
-크게 두 가지 문제가 있었습니다. 첫 번째는 ItemProcessor에서 JPA를 사용할 때 발생하는 문제였고, 두 번째는 멀티 쓰레드로 Batch를 병렬 실행할 때의 문제였습니다. 이에 대해 자세히 다뤄보도록 하겠습니다.
+크게 두 가지 문제가 있었습니다. 첫 번째는 `ItemProcessor`에서 JPA를 사용할 때 발생하는 문제였고, 두 번째는 멀티 쓰레드로 Batch를 병렬 실행할 때의 문제였습니다. 이에 대해 자세히 다뤄보도록 하겠습니다.
 
 <br>
 <br>
 
 ## ItemProcessor에서 JPA 사용 시 문제점
 
-Spring Batch는 Chunk 단위로 트랜잭션을 관리하며, ItemReader, ItemProcessor, ItemWriter가 순차적으로 데이터를 처리한 뒤 Chunk 단위 작업이 끝날 때 커밋됩니다.
+Spring Batch는 chunk 단위로 트랜잭션을 관리하며, `ItemReader`, `ItemProcessor`, `ItemWriter`가 순차적으로 데이터를 처리한 뒤 chunk 단위 작업이 끝날 때 커밋됩니다.
 
-그리고 저희는 MVP 단계에서 JPA의 Dirty Checking을 활용하기 위해 JpaTransactionManager를 기본 트랜잭션 매니저로 설정했습니다. 그런데 이 설정이 JdbcBatchItemWriter와 엮이면서 문제가 생겼습니다.
+그리고 저희는 MVP 단계에서 JPA의 Dirty Checking을 활용하기 위해 `JpaTransactionManager`를 기본 트랜잭션 매니저로 설정했습니다. 그런데 이 설정이 `JdbcBatchItemWriter`와 엮이면서 문제가 생겼습니다.
 
-ItemProcessor에서는 JpaRepository를 통해 데이터를 조회하고, 이를 영속성 컨텍스트에서 관리하게 됩니다. 그리고 ItemWriter의 구현체로서 JdbcBatchItemWriter를 사용하게 될 경우 영속성 컨텍스트와 무관하게 SQL을 실행합니다. 
+`ItemProcessor`에서는 `JpaRepository`를 통해 데이터를 조회하고, 이를 영속성 컨텍스트에서 관리하게 됩니다. 그리고 `ItemWriter`의 구현체로서 `JdbcBatchItemWriter`를 사용하게 될 경우 영속성 컨텍스트와 무관하게 SQL을 실행합니다. 
 
-그런데 저희는 기본 트랜잭션 매니저로 JpaTransactionManager를 사용했기 때문에 트랜잭션 커밋 전에 EntityManager의 flush()를 호출함으로써 Dirty Checking에 의한 업데이트 쿼리가 발생하게 됩니다. 다시 말해 JdbcBatchItemWriter에 의한 쿼리와 Dirty Checking에 의한 쿼리가 중복으로 발생한다는 것입니다.
+그런데 저희는 기본 트랜잭션 매니저로 `JpaTransactionManager`를 사용했기 때문에 트랜잭션 커밋 전에 `EntityManager`의 `flush()`를 호출함으로써 Dirty Checking에 의한 업데이트 쿼리가 발생하게 됩니다. 다시 말해 `JdbcBatchItemWriter`에 의한 쿼리와 Dirty Checking에 의한 쿼리가 중복으로 발생한다는 것입니다.
 
-<img width="700" alt="스크린샷 2025-04-06 오전 10 53 03" src="https://github.com/user-attachments/assets/832e8391-3945-48e9-bd43-58815cc27cb2" /><br>
+<img width="700" alt="" src="https://github.com/user-attachments/assets/832e8391-3945-48e9-bd43-58815cc27cb2" /><br>
 
 이러한 문제로 인해서 불필요한 쿼리가 발생할 뿐만 아니라 키워드의 검색 횟수가 올바르게 반영되지 않는 문제가 있었습니다. 특히, 불필요한 쿼리가 발생함으로써 Batch 실행에도 굉장히 큰 병목으로 작용하고 있었습니다.
 
-이 문제를 해결하려면 ItemProcessor에서 JPA를 사용하지 않거나, 트랜잭션 매니저를 JpaTransactionManager가 아닌 DatasourceTransactionManager를 사용해야 합니다. 또는, JpaTransactionManager를 그대로 사용하되, flush를 수동으로 제어하거나 비활성화 할 수 있는 방법도 있을 것입니다.
+이 문제를 해결하려면 `ItemProcessor`에서 JPA를 사용하지 않거나, 트랜잭션 매니저를 `JpaTransactionManager`가 아닌 `DatasourceTransactionManager`를 사용해야 합니다. 또는, `JpaTransactionManager`를 그대로 사용하되, `flush`를 수동으로 제어하거나 비활성화 할 수 있는 방법도 있을 것입니다.
 
 <br>
 <br>
@@ -274,7 +274,7 @@ ORDER BY keyword ASC
 3. ItemProcessor (JPA 사용 x)
 4. JdbcBatchItemWriter
 
-그 결과 JdbcPagingItemReader에서 집계 쿼리를 사용하지 않은 경우의 측정 결과는 약 <code style="color:red">11분 5초</code>였고, 집계 쿼리를 사용한 경우는 약 <code style="color:red">25초</code>였습니다.
+그 결과 `JdbcPagingItemReader`에서 집계 쿼리를 사용하지 않은 경우의 측정 결과는 약 `11분 5초`였고, 집계 쿼리를 사용한 경우는 약 `25초`였습니다.
 
 <img width="700" alt="spring_batch_v3 0_execution_time" src="https://github.com/user-attachments/assets/6197c726-498a-4caa-a234-d71b96252b57" />
 <img width="700" alt="spring_batch_v4 0_execution_time" src="https://github.com/user-attachments/assets/4ed46b42-1a99-4a97-8c21-517ca423042b" />
