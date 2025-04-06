@@ -263,43 +263,6 @@ ORDER BY keyword ASC
 ```
 
 <br>
-
-이를 바탕으로 아래와 같이 `ItemReader`를 구현하였습니다.
-
-```java
-public JdbcPagingItemReader<KeywordCount> keywordCountItemReader(  
-    @Value("#{stepExecutionContext['lastProcessedId']}") Long lastProcessedId,  
-    @Value("#{stepExecutionContext['maxId']}") Long maxId) throws Exception {  
-  
-    Map<String, Object> parameterValues = new HashMap<>();  
-    parameterValues.put("startId", lastProcessedId + 1);  
-    parameterValues.put("endId", maxId);  
-  
-    return new JdbcPagingItemReaderBuilder<KeywordCount>()  
-        .name("keywordCountItemReader")  
-        .dataSource(dataSource)  
-        .queryProvider(createKeywordCountQueryProvider())  
-        .parameterValues(parameterValues)  
-        .pageSize(CHUNK_SIZE)  
-        .rowMapper(new BeanPropertyRowMapper<>(KeywordCount.class))  
-        .build();  
-}  
-  
-private PagingQueryProvider createKeywordCountQueryProvider() throws Exception {  
-    SqlPagingQueryProviderFactoryBean queryProvider = new SqlPagingQueryProviderFactoryBean();  
-    queryProvider.setDataSource(dataSource);  
-    queryProvider.setSelectClause("SELECT keyword, COUNT(*) as frequency");  
-    queryProvider.setFromClause("FROM search_log");  
-    queryProvider.setWhereClause("WHERE id BETWEEN :startId AND :endId " +  
-        "AND filter_applied = false " +  
-        "AND result_count > 0");  
-    queryProvider.setGroupClause("GROUP BY keyword");  
-    queryProvider.setSortKeys(Map.of("keyword", Order.ASCENDING));  
-    return queryProvider.getObject();  
-}
-```
-
-<br>
 <br>
 
 ## 2단계 성능 측정 결과
