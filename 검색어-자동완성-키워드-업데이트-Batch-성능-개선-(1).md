@@ -21,7 +21,7 @@
 <br>
 
 ## 검색어 자동완성 키워드 업데이트 Batch
-<img width="1024" alt="Batch Step 구조" src="https://github.com/user-attachments/assets/de33c15b-b92f-4e8a-a3d6-e49fa6acfb61" />
+<img width="800" alt="Batch Step 구조" src="https://github.com/user-attachments/assets/de33c15b-b92f-4e8a-a3d6-e49fa6acfb61" />
 
 <br>
 <br>
@@ -139,7 +139,7 @@ public JdbcBatchItemWriter<AutoCompleteKeywordEntity> autoCompleteKeywordWriter(
 
 그래서 추가적으로 멀티쓰레드 환경에서 Batch 작업을 병렬적으로 처리하였습니다. 핵심적으로는 1일 1,000만 개의 데이터를 6개로 분할하여 6개의 쓰레드가 각각 작업하도록 하였습니다. 
 
-<img width="700" alt="멀티쓰레드_batch" src="https://github.com/user-attachments/assets/86d76869-6405-440d-832a-3767530462a4" />
+<img width="800" alt="멀티쓰레드_batch" src="https://github.com/user-attachments/assets/e05335a1-e249-4542-aebb-94884f092b09" />
 
 
 이를 구현하기 위해 아래와 같이 Spring Batch에서 제공하는 Partitioner를 활용하였습니다. 이는 각 쓰레드가 작업할 단위를 할당해주는 역할을 합니다.
@@ -193,7 +193,7 @@ ItemProcessor에서는 JpaRepository를 통해 데이터를 조회하고, 이를
 
 그런데 저희는 기본 트랜잭션 매니저로 JpaTransactionManager를 사용했기 때문에 트랜잭션 커밋 전에 EntityManager의 flush()를 호출함으로써 Dirty Checking에 의한 업데이트 쿼리가 발생하게 됩니다. 다시 말해 JdbcBatchItemWriter에 의한 쿼리와 Dirty Checking에 의한 쿼리가 중복으로 발생한다는 것입니다.
 
-<img width="1024" alt="스크린샷 2025-04-06 오전 10 53 03" src="https://github.com/user-attachments/assets/832e8391-3945-48e9-bd43-58815cc27cb2" /><br>
+<img width="800" alt="스크린샷 2025-04-06 오전 10 53 03" src="https://github.com/user-attachments/assets/832e8391-3945-48e9-bd43-58815cc27cb2" /><br>
 
 이러한 문제로 인해서 불필요한 쿼리가 발생할 뿐만 아니라 키워드의 검색 횟수가 올바르게 반영되지 않는 문제가 있었습니다. 특히, 불필요한 쿼리가 발생함으로써 Batch 실행에도 굉장히 큰 병목으로 작용하고 있었습니다.
 
@@ -215,11 +215,33 @@ Batch를 병렬로 실행할 때도 심각한 문제가 있었습니다. 그 문
 
 그 이유는 하나의 트랜잭션에서 여러 키워드를 대상으로 데이터를 업데이트할 때 대상 레코드에 대한 x-lock들이 필요한데, 동시에 다른 트랜잭션에서도 같은 상황이므로 서로의 x-lock에 대해 대기하는 경우가 발생할 수 있기 때문입니다. 따라서 이에 대한 상황을 아래 그림처럼 나타낼 수 있을 것입니다.
 
-<img width="1012" alt="스크린샷 2025-04-06 오후 3 05 44" src="https://github.com/user-attachments/assets/41f97686-5294-4868-ad52-e16215f98d0d" />
+<img width="800" alt="스크린샷 2025-04-06 오후 3 05 44" src="https://github.com/user-attachments/assets/41f97686-5294-4868-ad52-e16215f98d0d" />
 
 <br>
 <br>
 
 결국 멀티쓰레드로 성능 개선을 시도했지만, 성능 문제와는 별개로 `Deadlock`으로 인한 Batch 작업이 종료될 수 있는 문제가 있었던 것입니다. 이와 같은 문제를 해결하려면 서로 다른 트랜잭션이 같은 자원을 바라보지 않도록 하는 방법이 있습니다. 예를 들어, 현재와 같은 상황에서 Batch 작업을 시간대별로 나누고 있는데, 그보다는 키워드별로 나누어서 각 쓰레드가 할당받은 키워드들에 대해서만 Batch 작업을 실행하는 것입니다. 그러면 서로 다른 트랜잭션 간에 충돌이 발생할 일이 없습니다.
+
+<br>
+<br>
+
+## 문제 해결과 2단계 성능 개선
+
+앞서 기존 방법들에 대한 문제점 2가지를 살펴보았습니다. 저희는 `ItemProcessor`에서의 JPA 사용에 대한 문제를 해결하기 위해 JPA를 사용하지 않는 방법을 선택하였습니다. 그러나 `Deadlock`에 대한 문제를 해결하기 위해 키워드별로 작업 단위를 나누는 것은 또다른 문제를 야기할 수 있었습니다.
+
+키워드별로 작업 단위를 나누게 되면, chunk 단위(=page size)로 로그 데이터(`SearchLog`)를 읽을 때 키워드에 대해 정렬을 해야 하기 때문에 읽기 성능이 매우 저하될 것입니다. (chunk 단위가 항상 page size와 동일한 것은 아니지만 동일하게 할 것을 공식 문서에서 권장함)
+
+<img width="800" alt="키워드별_분할" src="https://github.com/user-attachments/assets/4a9a1637-31c6-4f21-b1e3-64b2293044d6" />
+
+<br>
+<br>
+
+그렇다고 읽기 성능을 향상시키기 위해 키워드 컬럼에 인덱스를 추가하는 것은 우려되는 부분이 있었습니다. 로그 데이터의 경우에는 DB에 매우 빈번한 쓰기 작업을 요구하기 때문에 인덱스까지 추가하게 된다면 DB에 많은 부하를 줄 수 있기 때문입니다.
+
+그래서 저희는 멀티 쓰레드로 Batch를 병렬 실행하지 않고 싱글 쓰레드 환경에서 읽기 성능을 향상시키는 방향으로 해결책을 찾게 되었습니다. 그것은 바로 `클러스터 인덱스(Clustered Index)`를 사용하는 방법입니다. 쉽게 말해 where 조건으로 PK를 사용하겠다는 것입니다.
+
+로그 데이터이기 때문에 보조 인덱스를 생성하는 것은 어렵더라도, 클러스터 인덱스는 이미 생성되어 있으므로 쉽게 활용할 수 있을 것입니다. 그리고 로그 데이터는 시간 순대로 쌓이고, PK 컬럼인 ID 값도 자동 증가 방식으로 할당되기 때문에 PK에 대한 범위 조건으로 1일 로그 데이터(`SearchLog`)를 간단하게 조회할 수 있습니다.
+
+하지만 조건이 하나 필요합니다. Batch 실행 종료 후에 마지막으로 처리된 `SearchLog` 레코드의 ID(PK)를 Batch 메타 테이블에 저장해야 합니다. 이를 통해 다음 Batch 실행 시에 해당 ID 값 이후부터 작업을 시작하면 됩니다.
 
 
