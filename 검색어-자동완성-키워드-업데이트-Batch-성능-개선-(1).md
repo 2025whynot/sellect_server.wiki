@@ -12,6 +12,8 @@
 
 <img width="700" alt="검색어_자동완성_키워드" src="https://github.com/user-attachments/assets/c742dba8-6f3a-4c56-b2b0-ef2486d763ef" />
 
+<br>
+<br>
 
 그러나 이커머스 서비스의 경우 하루 1,000만 건 이상의 검색 로그가 발생할 수 있습니다. 그래서 저희는 매일 1,000만 건의 검색 로그가 발생한다는 가정 하에 Spring Batch의 성능 테스트를 진행하였습니다. 이번 포스팅에서는 그 과정에서 발견한 문제점과 해결 방안을 중심으로 Spring Batch의 성능을 개선한 사례를 소개하겠습니다.
 
@@ -21,7 +23,10 @@
 ## 검색어 자동완성 키워드 업데이트 Batch
 <img width="1024" alt="Batch Step 구조" src="https://github.com/user-attachments/assets/de33c15b-b92f-4e8a-a3d6-e49fa6acfb61" />
 
-<br>구현한 Batch Step 구조는 위 그림과 같습니다.
+<br>
+<br>
+
+구현한 Batch Step 구조는 위 그림과 같습니다.
 
 1. ItemReader에서는 **SearchLog**라는 테이블에서 데이터를 읽어 오는데, 이 때 필터링 과정을 거치게 됩니다. 한 명의 유저가 같은 키워드로 여러 번 검색하는 경우를 한 번으로 카운팅하기 위함이었습니다. 그 외에도 검색 결과가 존재하는 검색 로그만 필터링해서 온전한 검색어만 검색어 자동완성 정보에 반영되도록 하였습니다.
 2. ItemProcessor에서는 검색 로그 데이터의 키워드를 통해 해당하는 검색어 자동완성 키워드를 찾습니다. 이 때, 처음 검색된 키워드에 대해서는 새로운 레코드를 생성할 준비를 합니다. 그리고 검색 횟수(frequency)를 업데이트합니다.
@@ -101,6 +106,7 @@ public JpaItemWriter<AutoCompleteKeywordEntity> autoCompleteKeywordWriter(
 ## 1단계 성능 측정 결과
 
 MVP 단계에서 구현된 Batch의 성능을 측정해보았습니다. 결과적으로는 실행 속도가 너무 느려서 전체 데이터를 처리하는 데 걸리는 시간을 측정할 수는 없었습니다. 그래서 1,000만 개가 아닌 2만 개의 데이터를 기준으로 실행 시간을 측정하여 전체 데이터 처리 시간을 추산하였습니다. 결과는 **66.7시간**이 걸릴 것으로 추정되었습니다. (2만 개 기준은 대략 8분 정도 소요)
+
 <img width="800" alt="spring_batch_v0_execution_time" src="https://github.com/user-attachments/assets/47b43291-babd-4e41-a19c-7d011b8132fe" />
 
 <br>
@@ -132,6 +138,7 @@ public JdbcBatchItemWriter<AutoCompleteKeywordEntity> autoCompleteKeywordWriter(
 그리고 이에 대한 성능 측정을 진행하였습니다. 결과는 약 **7.92**시간이었습니다. 실행 시간이 대폭적으로 줄어들었지만, 단순 업데이트 작업임을 생각한다면 만족스럽지 않은 결과입니다.
 
 그래서 추가적으로 멀티쓰레드 환경에서 Batch 작업을 병렬적으로 처리하였습니다. 핵심적으로는 1일 1,000만 개의 데이터를 6개로 분할하여 6개의 쓰레드가 각각 작업하도록 하였습니다. 
+
 <img width="700" alt="멀티쓰레드_batch" src="https://github.com/user-attachments/assets/86d76869-6405-440d-832a-3767530462a4" />
 
 
@@ -167,10 +174,48 @@ public Partitioner searchLogPartitioner(
 <br>
 <br>
 
-## 다음으로
+## 중간 정리
 
-그런데 사실 지금까지 시도했던 방법은 잘못된 방법입니다. 문제 해결 과정을 고스란히 보여주기 위해 오류가 있는 부분을 짚고 넘어가지는 않았지만, 앞선 방식들은 굉장한 비효율적인 문제를 내포하고 있고, 어떤 상황에서는 에러를 발생시킬 수 있는 잘못된 코드입니다.
+그런데 사실 지금까지 시도했던 방법은 잘못된 방법입니다. 문제 해결 과정을 고스란히 보여주기 위해 오류가 있는 부분을 짚고 넘어가지는 않았지만 앞선 방식들은 굉장한 비효율적인 문제를 내포하고 있고, 어떤 상황에서는 데이터 정합성에 문제를 일으키거나 에러를 발생시킬 수 있는 잘못된 방식입니다.
 
-따라서 다음 포스팅에서는 어떤 문제가 있었는지 분석함과 동시에 비효율적인 문제도 함께 개선함으로써 대폭적인 성능 개선을 하게 된 내용을 다루겠습니다.
+크게 두 가지 문제가 있었습니다. 첫 번째는 ItemProcessor에서 JPA를 사용할 때 발생하는 문제였고, 두 번째는 멀티쓰레드로 Batch를 병렬 실행할 때의 문제였습니다. 이에 대해 자세히 다뤄보도록 하겠습니다.
+
+<br>
+<br>
+
+## ItemProcessor에서 JPA 사용 시 문제점
+
+Spring Batch는 Chunk 단위로 트랜잭션을 관리하며, ItemReader, ItemProcessor, ItemWriter가 순차적으로 데이터를 처리한 뒤 Chunk 단위 작업이 끝날 때 커밋됩니다.
+
+그리고 저희는 MVP 단계에서 JPA의 Dirty Checking을 활용하기 위해 JpaTransactionManager를 기본 트랜잭션 매니저로 설정했습니다. 그런데 이 설정이 JdbcBatchItemWriter와 엮이면서 문제가 생겼습니다.
+
+ItemProcessor에서는 JpaRepository를 통해 데이터를 조회하고, 이를 영속성 컨텍스트에서 관리하게 됩니다. 그리고 ItemWriter의 구현체로서 JdbcBatchItemWriter를 사용하게 될 경우 영속성 컨텍스트와 무관하게 SQL을 실행합니다. 
+
+그런데 저희는 기본 트랜잭션 매니저로 JpaTransactionManager를 사용했기 때문에 트랜잭션 커밋 전에 EntityManager의 flush()를 호출함으로써 Dirty Checking에 의한 업데이트 쿼리가 발생하게 됩니다. 다시 말해 JdbcBatchItemWriter에 의한 쿼리와 Dirty Checking에 의한 쿼리가 중복으로 발생한다는 것입니다.
+
+<img width="1024" alt="스크린샷 2025-04-06 오전 10 53 03" src="https://github.com/user-attachments/assets/832e8391-3945-48e9-bd43-58815cc27cb2" /><br>
+
+이러한 문제로 인해서 불필요한 쿼리가 발생할 뿐만 아니라 키워드의 검색 횟수가 올바르게 반영되지 않는 문제가 있었습니다. 특히, 불필요한 쿼리가 발생함으로써 Batch 실행에도 굉장히 큰 병목으로 작용하고 있었습니다.
+
+<br>
+<br>
+
+## 멀티쓰레드로 Batch Job 병렬 실행 시 문제점
+
+Batch를 병렬로 실행할 때도 심각한 문제가 있었습니다. 그 문제는 `Deadlock` 현상이었습니다.
+
+처음 병렬 실행을 위한 코드를 작성하면서 이 문제에 대해 전혀 고려하지 못한 이유는 Batch를 실행했을 때에도 아무런 에러가 발생하지 않았기 때문입니다. 그런데 우연히 chunk size를 늘리며 테스트를 진행하면서 `Deadlock Exception`이 발생하는 것을 알게 되었습니다.
+
+<img width="900" alt="deadlock" src="https://github.com/user-attachments/assets/e71b6971-07f2-4999-9a8d-e52406f573d8" />
+
+<br>
+<br>
+
+그 이유는 하나의 트랜잭션에서 여러 키워드를 대상으로 데이터를 업데이트할 때 대상 레코드에 대한 x-lock들이 필요한데, 동시에 다른 트랜잭션에서도 같은 상황이므로 서로의 x-lock에 대해 대기하는 경우가 발생할 수 있기 때문입니다. 따라서 이에 대한 상황을 아래 그림처럼 나타낼 수 있을 것입니다.
+
+<img width="1012" alt="스크린샷 2025-04-06 오후 3 05 44" src="https://github.com/user-attachments/assets/41f97686-5294-4868-ad52-e16215f98d0d" />
+
+
+
 
 
