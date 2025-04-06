@@ -21,7 +21,7 @@
 <br>
 
 ## 검색어 자동완성 키워드 업데이트 Batch
-<img width="800" alt="Batch Step 구조" src="https://github.com/user-attachments/assets/de33c15b-b92f-4e8a-a3d6-e49fa6acfb61" />
+<img width="700" alt="Batch Step 구조" src="https://github.com/user-attachments/assets/de33c15b-b92f-4e8a-a3d6-e49fa6acfb61" />
 
 <br>
 <br>
@@ -107,7 +107,7 @@ public JpaItemWriter<AutoCompleteKeywordEntity> autoCompleteKeywordWriter(
 
 MVP 단계에서 구현된 Batch의 성능을 측정해보았습니다. 결과적으로는 실행 속도가 너무 느려서 전체 데이터를 처리하는 데 걸리는 시간을 측정할 수는 없었습니다. 그래서 1,000만 개가 아닌 2만 개의 데이터를 기준으로 실행 시간을 측정하여 전체 데이터 처리 시간을 추산하였습니다. 결과는 **66.7시간**이 걸릴 것으로 추정되었습니다. (2만 개 기준은 대략 8분 정도 소요)
 
-<img width="800" alt="spring_batch_v0_execution_time" src="https://github.com/user-attachments/assets/47b43291-babd-4e41-a19c-7d011b8132fe" />
+<img width="700" alt="spring_batch_v0_execution_time" src="https://github.com/user-attachments/assets/47b43291-babd-4e41-a19c-7d011b8132fe" />
 
 <br>
 <br>
@@ -139,10 +139,13 @@ public JdbcBatchItemWriter<AutoCompleteKeywordEntity> autoCompleteKeywordWriter(
 
 그래서 추가적으로 멀티 쓰레드 환경에서 Batch 작업을 병렬적으로 처리하였습니다. 핵심적으로는 1일 1,000만 개의 데이터를 6개로 분할하여 6개의 쓰레드가 각각 작업하도록 하였습니다. 
 
-<img width="800" alt="멀티 쓰레드_batch" src="https://github.com/user-attachments/assets/e05335a1-e249-4542-aebb-94884f092b09" />
+<img width="700" alt="멀티 쓰레드_batch" src="https://github.com/user-attachments/assets/e05335a1-e249-4542-aebb-94884f092b09" />
 
+<br>
+<br>
 
 이를 구현하기 위해 아래와 같이 Spring Batch에서 제공하는 Partitioner를 활용하였습니다. 이는 각 쓰레드가 작업할 단위를 할당해주는 역할을 합니다.
+<br>
 ```java
 public Partitioner searchLogPartitioner(  
     @Value("#{jobParameters['startDate']}") String startDateStr,  
@@ -193,7 +196,7 @@ ItemProcessor에서는 JpaRepository를 통해 데이터를 조회하고, 이를
 
 그런데 저희는 기본 트랜잭션 매니저로 JpaTransactionManager를 사용했기 때문에 트랜잭션 커밋 전에 EntityManager의 flush()를 호출함으로써 Dirty Checking에 의한 업데이트 쿼리가 발생하게 됩니다. 다시 말해 JdbcBatchItemWriter에 의한 쿼리와 Dirty Checking에 의한 쿼리가 중복으로 발생한다는 것입니다.
 
-<img width="800" alt="스크린샷 2025-04-06 오전 10 53 03" src="https://github.com/user-attachments/assets/832e8391-3945-48e9-bd43-58815cc27cb2" /><br>
+<img width="700" alt="스크린샷 2025-04-06 오전 10 53 03" src="https://github.com/user-attachments/assets/832e8391-3945-48e9-bd43-58815cc27cb2" /><br>
 
 이러한 문제로 인해서 불필요한 쿼리가 발생할 뿐만 아니라 키워드의 검색 횟수가 올바르게 반영되지 않는 문제가 있었습니다. 특히, 불필요한 쿼리가 발생함으로써 Batch 실행에도 굉장히 큰 병목으로 작용하고 있었습니다.
 
@@ -208,14 +211,14 @@ Batch를 병렬로 실행할 때도 심각한 문제가 있었습니다. 그 문
 
 처음 병렬 실행을 위한 코드를 작성하면서 이 문제에 대해 전혀 고려하지 못한 이유는 Batch를 실행했을 때에도 아무런 에러가 발생하지 않았기 때문입니다. 그런데 우연히 chunk size를 늘리며 테스트를 진행하면서 `Deadlock Exception`이 발생하는 것을 알게 되었습니다.
 
-<img width="900" alt="deadlock" src="https://github.com/user-attachments/assets/e71b6971-07f2-4999-9a8d-e52406f573d8" />
+<img width="700" alt="deadlock" src="https://github.com/user-attachments/assets/e71b6971-07f2-4999-9a8d-e52406f573d8" />
 
 <br>
 <br>
 
 그 이유는 하나의 트랜잭션에서 여러 키워드를 대상으로 데이터를 업데이트할 때 대상 레코드에 대한 x-lock들이 필요한데, 동시에 다른 트랜잭션에서도 같은 상황이므로 서로의 x-lock에 대해 대기하는 경우가 발생할 수 있기 때문입니다. 따라서 이에 대한 상황을 아래 그림처럼 나타낼 수 있을 것입니다.
 
-<img width="800" alt="스크린샷 2025-04-06 오후 3 05 44" src="https://github.com/user-attachments/assets/41f97686-5294-4868-ad52-e16215f98d0d" />
+<img width="700" alt="스크린샷 2025-04-06 오후 3 05 44" src="https://github.com/user-attachments/assets/41f97686-5294-4868-ad52-e16215f98d0d" />
 
 <br>
 <br>
@@ -231,7 +234,7 @@ Batch를 병렬로 실행할 때도 심각한 문제가 있었습니다. 그 문
 
 키워드별로 작업 단위를 나누게 되면, chunk 단위(=page size)로 로그 데이터(`SearchLog`)를 읽을 때 키워드에 대해 정렬을 해야 하기 때문에 읽기 성능이 매우 저하될 것입니다. (chunk 단위가 항상 page size와 동일한 것은 아니지만 동일하게 할 것을 공식 문서에서 권장함)
 
-<img width="800" alt="키워드별_분할" src="https://github.com/user-attachments/assets/4a9a1637-31c6-4f21-b1e3-64b2293044d6" />
+<img width="700" alt="키워드별_분할" src="https://github.com/user-attachments/assets/4a9a1637-31c6-4f21-b1e3-64b2293044d6" />
 
 <br>
 <br>
@@ -273,8 +276,8 @@ ORDER BY keyword ASC
 
 그 결과 JdbcPagingItemReader에서 집계 쿼리를 사용하지 않은 경우의 측정 결과는 약 <code style="color:red">11분 5초</code>였고, 집계 쿼리를 사용한 경우는 약 <code style="color:red">25초</code>였습니다.
 
-<img width="773" alt="spring_batch_v3 0_execution_time" src="https://github.com/user-attachments/assets/6197c726-498a-4caa-a234-d71b96252b57" />
-<img width="773" alt="spring_batch_v4 0_execution_time" src="https://github.com/user-attachments/assets/4ed46b42-1a99-4a97-8c21-517ca423042b" />
+<img width="700" alt="spring_batch_v3 0_execution_time" src="https://github.com/user-attachments/assets/6197c726-498a-4caa-a234-d71b96252b57" />
+<img width="700" alt="spring_batch_v4 0_execution_time" src="https://github.com/user-attachments/assets/4ed46b42-1a99-4a97-8c21-517ca423042b" />
 
 <br>
 <br>
@@ -288,7 +291,8 @@ ORDER BY keyword ASC
 
 지금까지 시도한 성능 개선의 방법들을 아래와 같이 정리해보았습니다.
 
-<img width="800" alt="spring_batch_성능개선_정리" src="https://github.com/user-attachments/assets/9f0dac97-1f27-479a-af31-48b386f20df3" />
+<img width="700" alt="spring_batch_성능개선_정리" src="https://github.com/user-attachments/assets/9f0dac97-1f27-479a-af31-48b386f20df3" />
+<br>
 <img height="400" alt="spring_batch_성능개선_정리" src="https://github.com/user-attachments/assets/ff0be924-81ac-4346-9886-56ffcf0f3a45" />
 
 <br>
