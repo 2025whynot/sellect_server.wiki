@@ -62,7 +62,7 @@ Connector.startInternal()
 <br>
 <br>
 
-대입한 `accept-count`는 내부적으로 `backlog`라는 변수명으로 활용됩니다. 이 `backlog`가 **TCP Backlog**와 직접적으로 연관된 부분입니다. 
+대입한 `accept-count`는 내부적으로 `backlog`라는 변수명으로 활용됩니다. 이 `backlog` 값이 **TCP Backlog**와 직접적으로 연관된 부분입니다. 
 
 <img width="700" alt="server_socket_channel_bind" src="https://github.com/user-attachments/assets/385fba6f-8c17-42f0-80e8-9accfe57ba4e" />
 
