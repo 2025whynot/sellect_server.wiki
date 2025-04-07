@@ -42,7 +42,7 @@
 <details>
 <summary>5주차</summary>
 
-- 내용 추가 예정.
+- [[WHY] Tomcat과 TCP Backlog](https://github.com/2025whynot/sellect_server/wiki/%5BWHY%5D-Tomcat%EA%B3%BC-TCP-Backlog)
 
 </details>
 
