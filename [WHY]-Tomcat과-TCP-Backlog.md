@@ -46,8 +46,8 @@ Connector.startInternal()
 
 `NioEndpoint.start()`은 다음 두 가지 동작으로 나뉩니다.
 
-1. `bindWithCleanup()`: socket binding을 실행
-2. `startInternal()`: `Poller Thread`와 `Acceptor Thread`를 실행
+1. `bindWithCleanup()`: socket binding을 실행합니다.
+2. `startInternal()`: `Poller Thread`와 `Acceptor Thread`를 실행합니다.
 
 <img width="553" alt="nio_endpoint_start" src="https://github.com/user-attachments/assets/063b2265-7e61-40b7-85e9-5ac3c34b27d1" />
 
