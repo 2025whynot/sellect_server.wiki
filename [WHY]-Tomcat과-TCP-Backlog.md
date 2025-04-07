@@ -1,6 +1,6 @@
 <br>
 
-["선착순 쿠폰 다운로드 중 연결 유실"](https://github.com/2025whynot/sellect_server/wiki/%5B%ED%8A%B8%EB%9F%AC%EB%B8%94%EC%8A%88%ED%8C%85%5D-%EC%84%A0%EC%B0%A9%EC%88%9C-%EC%BF%A0%ED%8F%B0-%EB%8B%A4%EC%9A%B4%EB%A1%9C%EB%93%9C-%EC%A4%91-%EC%97%B0%EA%B2%B0-%EC%9C%A0%EC%8B%A4)에서 다룬 바와 같이 부하 테스트 중에 TCP 커넥션에 대한 이슈가 있었습니다. 핵심적인 원인은 **TCP Backlog Queue(accept queue, 대기열)** 크기를 조정해주지 않았던 것입니다. 그리고 **TCP Backlog Queue** 크기를 조정하는 과정에서 Spring Boot 내장 Tomcat의 max-connections와 accept-count 설정에 대한 혼동이 있었습니다.
+["선착순 쿠폰 다운로드 중 연결 유실"](https://github.com/2025whynot/sellect_server/wiki/%5B%ED%8A%B8%EB%9F%AC%EB%B8%94%EC%8A%88%ED%8C%85%5D-%EC%84%A0%EC%B0%A9%EC%88%9C-%EC%BF%A0%ED%8F%B0-%EB%8B%A4%EC%9A%B4%EB%A1%9C%EB%93%9C-%EC%A4%91-%EC%97%B0%EA%B2%B0-%EC%9C%A0%EC%8B%A4)에서 다룬 바와 같이 부하 테스트 중에 TCP 커넥션에 대한 이슈가 있었습니다. 핵심적인 원인은 **TCP Backlog Queue(accept queue, 대기열)** 크기를 조정해주지 않았던 것입니다. 그리고 **TCP Backlog Queue** 크기를 조정하는 과정에서 Spring Boot 내장 Tomcat의 `max-connections`와 `accept-count` 설정에 대한 혼동이 있었습니다.
 
 그래서 TCP Backlog와 accep-count의 관계에 대해서도 간략하게 살펴보았습니다. 이번 포스팅에서는 그 관계를 코드 레벨에서 더 분석해보고자 합니다.
 
