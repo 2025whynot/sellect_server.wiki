@@ -1,0 +1,124 @@
+<br>
+
+["선착순 쿠폰 다운로드 중 연결 유실"](https://github.com/2025whynot/sellect_server/wiki/%5B%ED%8A%B8%EB%9F%AC%EB%B8%94%EC%8A%88%ED%8C%85%5D-%EC%84%A0%EC%B0%A9%EC%88%9C-%EC%BF%A0%ED%8F%B0-%EB%8B%A4%EC%9A%B4%EB%A1%9C%EB%93%9C-%EC%A4%91-%EC%97%B0%EA%B2%B0-%EC%9C%A0%EC%8B%A4)에서 다룬 바와 같이 부하 테스트 중에 TCP 커넥션에 대한 이슈가 있었습니다. 핵심적인 원인은 **TCP Backlog (accept queue, 대기열)** 크기를 조정해주지 않았기 때문입니다. 그리고 **TCP Backlog** 크기를 조정하는 과정에서 Spring Boot 내장 Tomcat의 max-connections와 accept-count 설정에 대한 혼동이 있었습니다.
+
+그래서 TCP Backlog와 accep-count의 관계에 대해서도 간략하게 살펴보았습니다. 이번 포스팅에서는 그 관계를 코드 레벨에서 더 분석해보고자 합니다.
+
+<br>
+<br>
+
+## NIO Connector란
+
+먼저 Spring Boot 내장 Tomcat이 핸들링하는 `NIO Connector`에 대해 살펴보겠습니다. 
+
+Tomcat은 클라이언트의 요청을 처리하기 위해 여러 종류의 Connector를 제공합니다. 그 중 기본 설정인 **NIO Connector**는 Java의 **Non-blocking I/O (NIO)** 기반으로 동작하며, 다음과 같은 구조로 처리됩니다.
+
+1. **Acceptor Thread**  
+    클라이언트의 연결 요청을 수락합니다. 이 때 커널의 **TCP Backlog 큐**에 대기 중인 연결을 accept()로 가져옵니다.
+    
+2. **Poller Thread**  
+    연결된 소켓 채널에서 데이터가 들어오는지 감시합니다. NIO의 Selector를 사용해 non-blocking 방식으로 감시합니다.
+    
+3. **Worker Thread**  
+    실제로 요청을 처리하고 응답을 생성하는 역할을 합니다. Poller에 의해 이벤트가 발생하면 워커 쓰레드로 전달됩니다.
+
+<img width=700 alt="tomcat_connector_구조" src="https://github.com/user-attachments/assets/1a1b92f7-f1aa-4d0e-ab94-0a9f7275998b" />
+
+<br>
+<br>
+
+## Connector.startInternal()
+
+내장 Tomcat은 `NIO Connector`를 `org.apache.catalina.connector.Connector`의 위치에서 사용하고 있습니다. 그리고 `Connector`라는 클래스 안에는 `startInternal()`이라는 메서드가 있습니다. 이 메서드는 Spring 애플리케이션을 실행할 때 호출이 됩니다.
+
+그러면 `Connector.startInternal()`이 호출되면 어떤 일이 발생할까요? 실제로 아래와 같은 순서로 각각의 메서드가 호출이 되는데, 저희는 `NioEndpoint.start()`의 내부 동작을 파헤쳐 보겠습니다.
+```text
+Connector.startInternal()
+	└── ProtocolHandler.start()
+		└── Http11NioProtocol.start()
+			└── NioEndpoint.start()
+```
+
+<br>
+<br>
+
+## NioEndpoint.start()
+
+`NioEndpoint.start()`은 다음 두 가지 동작으로 나뉩니다.
+
+1. `bindWithCleanup()`: socket binding을 실행
+2. `startInternal()`: `Poller Thread`와 `Acceptor Thread`를 실행
+
+<img width="553" alt="nio_endpoint_start" src="https://github.com/user-attachments/assets/063b2265-7e61-40b7-85e9-5ac3c34b27d1" />
+
+<br>
+
+### bindWithCleanup()
+
+첫 번째로 `bindWithCleanup()`을 실행함으로써 웹 서버를 TCP listening 상태로 만드는 과정이 진행됩니다. 이 과정에서 `ServerSocketChannel.bind()`가 호출이 되는데, 인수 값으로 `accept-count`가 들어갑니다.
+
+<img width="700" alt="init_server_socket" src="https://github.com/user-attachments/assets/13534ea1-93b7-4b80-8bb9-f73dfcc5e551" />
+
+<br>
+<br>
+
+대입한 `accept-count`는 내부적으로 `backlog`라는 변수명으로 활용됩니다. 이 `backlog`가 **TCP Backlog**와 직접적으로 연관된 부분입니다. 
+
+<img width="700" alt="server_socket_channel_bind" src="https://github.com/user-attachments/assets/385fba6f-8c17-42f0-80e8-9accfe57ba4e" />
+
+<br>
+<br>
+
+`ServerSocketChannel.bind()`에서 한 단계 더 들어가면 `unixBind()`가 나오는데, 이곳에서 Java 표준 라이브러리가 제공하는 `listen()` 메서드를 통해 소켓 작업을 처리하게 됩니다. 실제로는 JNI(Java Native Interface)를 통해 C/C++로 구현된 메서드를 호출합니다. 여기서의 `listen()` 메서드의 역할은 소켓을 리스닝 모드로 전환하며, 지정된 `backlog`로 대기열을 설정하는 것입니다.
+
+<img width="700" alt="unix_bind" src="https://github.com/user-attachments/assets/1562ca2b-efbb-4e5c-b0bc-7016a90cd8c4" />
+
+<br>
+<br>
+
+기본적으로는 모든 프로세스가 OS에서 설정된 TCP Backlog 크기에 종속되지만, 각 프로세스마다 사용할 수 있는 대기열 크기를 논리적으로 제한할 수 있습니다. 따라서 Tomcat 서버는 `listen()` 과정에서 지정된 `accept-count`만큼 TCP Backlog, 즉 `accept queue`를 사용하도록 설정하게 됩니다.
+
+<br>
+
+### startInternal()
+
+다음으로 `NioEndpoint.start()`의 두 번째 동작인 `startInternal()`을 살펴보겠습니다. 이 메서드에서는 3가지의 중요한 동작이 실행됩니다.
+
+1. `initializeConnectionLatch()`
+2. `pollerThread.start()`
+3. `startAcceptorThread()`
+
+<img width="700" alt="nio_endpoint_start_internal" src="https://github.com/user-attachments/assets/e5f5192b-f718-4443-879a-12237e1cf227" />
+
+<br>
+<br>
+
+`initializeConnectionLatch()`의 역할은 단순합니다. `max-connections` 설정값을 적용하는 것입니다.
+
+<img width="700" alt="initialize_connection_latch" src="https://github.com/user-attachments/assets/c025e975-405c-4c75-ae40-52c08ce22f80" />
+
+<br>
+<br>
+
+그리고 나머지 `pollerThread.start()`와 `startAcceptorThread()`는 보이는 그대로 **Poller Thread**와 **Acceptor Thread**를 실행하는 것입니다. 저희는 여기서 Tomcat과 TCP Backlog의 관계를 분석하고 있으므로 **Acceptor Thread** 자체가 어떤 일을 수행하는지 살펴보겠습니다.
+
+<br>
+<br>
+
+## Acceptor.run()
+
+앞서 언급했듯이 `Acceptor`는 클라이언트의 연결 요청을 수락하는 역할을 합니다. 그리고 `Acceptor`는 `Runnable` 구현체이기 때문에 `run()` 메서드 안에 있는 내용이 전부입니다. 그 내용 중에는 아래와 같은 코드가 포함돼 있습니다.
+
+<img width="464" alt="acceptor_run" src="https://github.com/user-attachments/assets/54887acb-b4de-4648-80f3-70dd269f31d0" />
+
+<br>
+<br>
+
+위 코드에서 `countUpOrAwaitConnection()`과 `serverSocketAccept()`가 중요합니다. 첫 번째로 `countUpOrAwaitConnection()`은 클라이언트의 연결 요청이 `max-connections` 값을 초과하지 않는지 체크합니다. 만약 초과 시 `Acceptor` 쓰레드가 대기 상태에 있게 됩니다 (**연결 지연**).
+
+그리고 두 번째는 `serverSocketAccept()`인데, `Acceptor` 쓰레드의 주요 작업이라고 볼 수 있습니다. 이 메서드를 더 깊이 들어가 보면 아래와 같이 `ServerSocketChannel.accept()`를 찾을 수 있습니다. 이 안에서는 실제 소켓 처리 작업을 실행하는 메서드(`implAccept`)가 호출되고, 이 역시 JNI를 통해 C/C++로 구현된 메서드를 호출합니다. 즉, `accept queue`에서 대기하고 있는 TCP 커넥션을 가져오는 작업을 진행하는 것입니다.
+
+<img width="523" alt="socket_channel_accept" src="https://github.com/user-attachments/assets/cde89310-b4e3-490f-9ec8-49d8836d0eb4" />
+
+
+
