@@ -120,5 +120,21 @@ Connector.startInternal()
 
 <img width="523" alt="socket_channel_accept" src="https://github.com/user-attachments/assets/cde89310-b4e3-490f-9ec8-49d8836d0eb4" />
 
+<br>
+<br>
+
+## 마치며
+
+지금까지 Tomcat의 NIO Connector가 어떻게 동작하는지, 그리고 TCP Backlog와 `accept-count`, `max-connections` 설정값이 각각 어떤 의미를 가지며 실제 코드 흐름에서 어떻게 사용되는지를 살펴보았습니다.
+
+결론적으로,
+
+- `accept-count`는 OS의 TCP Backlog 큐 크기를 논리적으로 제한하며,    
+- `max-connections`는 동시에 처리 가능한 연결 수를 제한하는 역할을 합니다.    
+- 그리고 이 두 설정값은 Tomcat의 Acceptor 쓰레드에서 커넥션을 수락하는 데 직접적인 영향을 줍니다.
+
+서버가 고부하 상황에서 연결 유실 없이 안정적으로 작동하기 위해서는 단순히 트래픽만 고려하는 것이 아니라, **커넥션 처리 흐름과 큐의 작동 방식**을 충분히 이해하고, 이를 기반으로 적절한 튜닝을 수행해야 합니다.
+
+이 글이 Tomcat의 커넥션 처리 흐름을 이해하는 데 조금이나마 도움이 되었기를 바랍니다.
 
 
