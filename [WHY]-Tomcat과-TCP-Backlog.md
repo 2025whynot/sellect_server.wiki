@@ -123,6 +123,13 @@ Connector.startInternal()
 <br>
 <br>
 
+만약 `accept queue`에 대기 중인 커넥션이 가득 차 있다면 새로운 클라이언트의 ACK 요청이 `accept-quque`에 쌓이지 못하고 커널 레벨에서 드롭될 수 있습니다 (*SYN 요청도 드롭. TCP Backlog Queue 사이즈에 동일하게 영향을 받음*)
+
+그래서 **Acceptor**가 `accept()`를 빨리 호출해서 커넥션을 `accept-queue`에서 빨리 꺼내야 하겠지만, 이미 `max-connections`만큼의 커넥션을 유지하고 있다면 **Accpetor**는 `countUpOrAwaitConnection()`의 내부 로직에 따라 `accept()`를 호출하지 못하고 대기 상태에 있을 것입니다. 따라서 `accept-count`를 무작정 늘리는 것은 연결 자체를 많이 수신할 수는 있지만, **Worker** 쓰레드가 바쁜 상태라면 작업 처리량을 늘리지는 못할 것입니다.
+
+<br>
+<br>
+
 ## 마치며
 
 지금까지 Tomcat의 NIO Connector가 어떻게 동작하는지, 그리고 TCP Backlog와 `accept-count`, `max-connections` 설정값이 각각 어떤 의미를 가지며 실제 코드 흐름에서 어떻게 사용되는지를 살펴보았습니다.
