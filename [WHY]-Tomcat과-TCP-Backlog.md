@@ -114,7 +114,7 @@ Connector.startInternal()
 <br>
 <br>
 
-위 코드에서 `countUpOrAwaitConnection()`과 `serverSocketAccept()`가 중요합니다. 첫 번째로 `countUpOrAwaitConnection()`은 클라이언트의 연결 요청이 `max-connections` 값을 초과하지 않는지 체크합니다. 만약 초과 시 `Acceptor` 쓰레드가 대기 상태에 있게 됩니다 (**연결 지연**).
+위 코드에서 `countUpOrAwaitConnection()`과 `serverSocketAccept()`가 중요합니다. 첫 번째로 `countUpOrAwaitConnection()`은 클라이언트의 연결 요청이 `max-connections` 값을 초과하지 않는지 체크합니다. 만약 초과 시 `Acceptor` 쓰레드가 대기 상태에 있게 됩니다.
 
 그리고 두 번째는 `serverSocketAccept()`인데, `Acceptor` 쓰레드의 주요 작업이라고 볼 수 있습니다. 이 메서드를 더 깊이 들어가 보면 아래와 같이 `ServerSocketChannel.accept()`를 찾을 수 있습니다. 이 안에서는 실제 소켓 처리 작업을 실행하는 메서드(`implAccept`)가 호출되고, 이 역시 JNI를 통해 C/C++로 구현된 메서드를 호출합니다. 즉, `accept queue`에서 대기하고 있는 TCP 커넥션을 가져오는 작업을 진행하는 것입니다.
 
