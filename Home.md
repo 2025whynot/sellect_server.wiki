@@ -26,7 +26,8 @@
 * 상품 삭제: 기존 상품 제거
 * 상품 상세 조회: 특정 상품 세부 정보 확인
 * 상품 목록 조회: 전체 상품 목록 조회
-* [[성능개선] 검색어 자동완성 키워드 업데이트 Batch 성능 개선](https://github.com/2025whynot/sellect_server/wiki/%5B%EC%84%B1%EB%8A%A5%EA%B0%9C%EC%84%A0%5D-%EA%B2%80%EC%83%89%EC%96%B4-%EC%9E%90%EB%8F%99%EC%99%84%EC%84%B1-%ED%82%A4%EC%9B%8C%EB%93%9C-%EC%97%85%EB%8D%B0%EC%9D%B4%ED%8A%B8-Batch-%EC%84%B1%EB%8A%A5-%EA%B0%9C%EC%84%A0) 
+* [[성능개선] 검색어 자동완성 키워드 업데이트 Batch 성능 개선](https://github.com/2025whynot/sellect_server/wiki/%5B%EC%84%B1%EB%8A%A5%EA%B0%9C%EC%84%A0%5D-%EA%B2%80%EC%83%89%EC%96%B4-%EC%9E%90%EB%8F%99%EC%99%84%EC%84%B1-%ED%82%A4%EC%9B%8C%EB%93%9C-%EC%97%85%EB%8D%B0%EC%9D%B4%ED%8A%B8-Batch-%EC%84%B1%EB%8A%A5-%EA%B0%9C%EC%84%A0)
+* [[성능개선] 상품 검색 쿼리 튜닝](https://github.com/2025whynot/sellect_server/wiki/%5B%EC%84%B1%EB%8A%A5%EA%B0%9C%EC%84%A0%5D-%EC%83%81%ED%92%88-%EA%B2%80%EC%83%89-%EC%BF%BC%EB%A6%AC-%ED%8A%9C%EB%8B%9D)
 
 ## 주문
 >
