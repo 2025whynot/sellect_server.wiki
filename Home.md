@@ -46,7 +46,7 @@
 * 선착순 쿠폰 발급: 제한 수량의 쿠폰 선착순 배포
 * 쿠폰 사용: 결제 시 쿠폰 적용으로 할인
 * 쿠폰 조회: 사용 가능한 쿠폰 목록 확인
-* [[성능개선] 선착순 쿠폰 성능 개선](https://github.com/2025whynot/sellect_server/wiki/%5B%EC%84%B1%EB%8A%A5%EA%B0%9C%EC%84%A0%5D-%EC%84%A0%EC%B0%A9%EC%88%9C-%EC%BF%A0%ED%8F%B0-%EC%84%B1%EB%8A%A5-%EA%B0%9C%EC%84%A0)
-* [[트러블슈팅] 선착순 쿠폰 다운로드 중 연결 유실](https://github.com/2025whynot/sellect_server/wiki/%5B%ED%8A%B8%EB%9F%AC%EB%B8%94%EC%8A%88%ED%8C%85%5D-%EC%84%A0%EC%B0%A9%EC%88%9C-%EC%BF%A0%ED%8F%B0-%EB%8B%A4%EC%9A%B4%EB%A1%9C%EB%93%9C-%EC%A4%91-%EC%97%B0%EA%B2%B0-%EC%9C%A0%EC%8B%A4)
-* [[WHY] Tomcat과 TCP Backlog](https://github.com/2025whynot/sellect_server/wiki/%5BWHY%5D-Tomcat%EA%B3%BC-TCP-Backlog)
+* [[성능개선] 선착순 쿠폰 성능 개선](https://github.com/2025whynot/sellect_server/wiki/%5B%EC%84%B1%EB%8A%A5%EA%B0%9C%EC%84%A0%5D-%EC%84%A0%EC%B0%A9%EC%88%9C-%EC%BF%A0%ED%8F%B0-%EC%84%B1%EB%8A%A5-%EA%B0%9C%EC%84%A0) <br>
+* [[트러블슈팅] 선착순 쿠폰 다운로드 중 연결 유실](https://github.com/2025whynot/sellect_server/wiki/%5B%ED%8A%B8%EB%9F%AC%EB%B8%94%EC%8A%88%ED%8C%85%5D-%EC%84%A0%EC%B0%A9%EC%88%9C-%EC%BF%A0%ED%8F%B0-%EB%8B%A4%EC%9A%B4%EB%A1%9C%EB%93%9C-%EC%A4%91-%EC%97%B0%EA%B2%B0-%EC%9C%A0%EC%8B%A4) <br>
+* [[WHY] Tomcat과 TCP Backlog](https://github.com/2025whynot/sellect_server/wiki/%5BWHY%5D-Tomcat%EA%B3%BC-TCP-Backlog) <br>
 
