@@ -20,9 +20,6 @@
 
 🛠 기술 스택: Java, Spring Boot, MySQL, Redis, Kafka
 
-# ⭐️ 기능
-
-
 ## Product (상품)
 * 상품 검색: 키워드로 상품 검색
 * 상품 등록: 새로운 상품 추가
