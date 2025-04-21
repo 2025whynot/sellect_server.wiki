@@ -12,3 +12,4 @@
 # ❓ Why?
 [[WHY] 결제가 마지막이어야 하는 이유](https://github.com/2025whynot/sellect_server/wiki/%5BWHY%5D-%EA%B2%B0%EC%A0%9C%EA%B0%80-%EB%A7%88%EC%A7%80%EB%A7%89%EC%9D%B4%EC%96%B4%EC%95%BC-%ED%95%98%EB%8A%94-%EC%9D%B4%EC%9C%A0) <br>
 [[WHY] Tomcat과 TCP Backlog](https://github.com/2025whynot/sellect_server/wiki/%5BWHY%5D-Tomcat%EA%B3%BC-TCP-Backlog) <br>
+[[WHY] Full-Text 인덱스 원리](https://github.com/2025whynot/sellect_server/wiki/%5BWHY%5D-Full%E2%80%90Text-%EC%9D%B8%EB%8D%B1%EC%8A%A4-%EC%9B%90%EB%A6%AC) <br>
