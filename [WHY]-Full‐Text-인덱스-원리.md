@@ -1,6 +1,6 @@
 <br>
 
-[<상품 검색 쿼리 튜닝>](https://github.com/2025whynot/sellect_server/wiki/%5B%EC%84%B1%EB%8A%A5%EA%B0%9C%EC%84%A0%5D-%EC%83%81%ED%92%88-%EA%B2%80%EC%83%89-%EC%BF%BC%EB%A6%AC-%ED%8A%9C%EB%8B%9D) 편에서 **Full-Text Index**를 적용해 쿼리 성능을 향상시킨 내용을 다루었습니다. 하지만 Full-Text Index가 어떤 원리에 의해서 텍스트 검색을 효율적으로 수행할 수 있는지에 대해서는 언급하지 않았습니다. 그래서 이번 포스팅에서는 MySQL InnoDB의 Full-Text Index의 원리에 대해 알아보고, 프로젝트에 Full-Text Index를 적용하면서 직접 경험했던 이슈들에 대해서도 정리해보는 시간을 갖겠습니다.
+[<상품 검색 쿼리 튜닝>](https://github.com/2025whynot/sellect_server/wiki/%5B%EC%84%B1%EB%8A%A5%EA%B0%9C%EC%84%A0%5D-%EC%83%81%ED%92%88-%EA%B2%80%EC%83%89-%EC%BF%BC%EB%A6%AC-%ED%8A%9C%EB%8B%9D) 편에서는 **Full-Text Index**를 적용해 쿼리 성능을 향상시킨 내용을 다루었습니다. 하지만 Full-Text Index가 어떤 원리에 의해서 텍스트 검색을 효율적으로 수행할 수 있는지에 대해서는 언급하지 않았습니다. 그래서 이번 포스팅에서는 MySQL InnoDB의 Full-Text Index의 원리에 대해 알아보고, 프로젝트에 Full-Text Index를 적용하면서 직접 경험했던 이슈들에 대해서도 정리해보는 시간을 갖겠습니다.
 
 <br>
 <br>
