@@ -117,7 +117,7 @@ MVP 단계에서 구현된 Batch의 성능을 측정해보았습니다. 결과�
 사실 JPA의 Dirty Checking 방식으로 업데이트를 진행했기 때문에 성능이 굉장히 좋지 않을 것이라 예상은 했지만, 이 정도까지 좋지 않을 것이라고는 예상하지 못했습니다. 
 `ItemProcessor`에서는 `AutoCompleteKeyword`의 데이터를 조회하고, 이를 영속성 컨텍스트로 관리하기 때문에 엔티티의 상태가 변경되면 Dirty Checking이 발생합니다. 만약 chunk size(=1000)만큼의  상태 변경이 감지됐다면 업데이트 쿼리가 1,000번 발생하게 될 것입니다. 이는 DB I/O가 1,000번 발생하는 셈입니다.
 
-그래서 성능 개선의 첫 단계로 시도했던 방법은 DB I/O를 줄이기 위해 `JpaItemWriter` 대신  `JdbcBatchItemWriter`를 사용하였습니다. 이를 통해 chunk size만큼 bulk insert 혹은 bulk update가 이루어지도록 했습니다.
+그래서 성능 개선의 첫 단계로 시도했던 방법은 DB I/O를 줄이기 위해 `JpaItemWriter` 대신  `JdbcBatchItemWriter`를 사용한 것이었습니다. 이를 통해 chunk size만큼 bulk insert 혹은 bulk update가 이루어지도록 했습니다.
 ```java
 public JdbcBatchItemWriter<AutoCompleteKeywordEntity> autoCompleteKeywordWriter() {  
     return new JdbcBatchItemWriterBuilder<AutoCompleteKeywordEntity>()  
