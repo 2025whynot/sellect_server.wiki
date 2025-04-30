@@ -17,10 +17,10 @@ Tomcat은 클라이언트의 요청을 처리하기 위해 여러 종류의 Conn
     클라이언트의 연결 요청을 수락합니다. 이 때 커널의 **TCP Backlog Queue**에 대기 중인 연결을 accept()로 가져옵니다.
     
 2. **Poller Thread**  
-    연결된 소켓 채널에서 데이터가 들어오는지 감시합니다. NIO의 Selector를 사용해 non-blocking 방식으로 감시합니다.
+    연결된 소켓 채널에서 데이터가 들어오는지(혹은 I/O 이벤트가 발생하는지) 감시합니다. NIO의 Selector를 사용해 non-blocking 방식으로 감시합니다.
     
 3. **Worker Thread**  
-    실제로 요청을 처리하고 응답을 생성하는 역할을 합니다. Poller에 의해 이벤트가 발생하면 워커 쓰레드로 전달됩니다.
+    실제로 요청을 처리하고 응답을 생성하는 역할을 합니다. 연결된 소켓 채널에서 I/O 이벤트가 발생하면 Poller에 의해 워커 쓰레드로 전달됩니다.
 
 <img width=700 alt="tomcat_connector_구조" src="https://github.com/user-attachments/assets/1a1b92f7-f1aa-4d0e-ab94-0a9f7275998b" />
 
