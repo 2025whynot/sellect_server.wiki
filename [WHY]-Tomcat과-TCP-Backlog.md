@@ -82,18 +82,18 @@ Connector.startInternal()
 
 ### startInternal()
 
-다음으로 `NioEndpoint.start()`의 두 번째 동작인 `startInternal()`을 살펴보겠습니다. 이 메서드에서는 3가지의 중요한 동작이 실행됩니다.
+다음으로 `NioEndpoint.start()`의 두 번째 동작인 `startInternal()`을 살펴보겠습니다. 이 메서드에서는 아래와 같은 3가지의 중요한 동작이 실행됩니다.
 
-1. `initializeConnectionLatch()`
-2. `pollerThread.start()`
-3. `startAcceptorThread()`
+1. `initializeConnectionLatch()`: max-connections 값을 설정합니다.
+2. `pollerThread.start()`: Poller Thread를 실행합니다.
+3. `startAcceptorThread()`: Acceptor Thread를 실행합니다.
 
 <img width="700" alt="nio_endpoint_start_internal" src="https://github.com/user-attachments/assets/e5f5192b-f718-4443-879a-12237e1cf227" />
 
 <br>
 <br>
 
-`initializeConnectionLatch()`의 역할은 단순합니다. `max-connections` 설정값을 적용하는 것입니다.
+`initializeConnectionLatch()`의 역할은 단순합니다. `max-connections` 설정 값을 적용하는 것입니다. `max-connections` 값은 Tomcat이 동시에 처리 가능한 최대 커넥션의 개수를 의미합니다.
 
 <img width="700" alt="initialize_connection_latch" src="https://github.com/user-attachments/assets/c025e975-405c-4c75-ae40-52c08ce22f80" />
 
