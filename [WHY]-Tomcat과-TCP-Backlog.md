@@ -93,7 +93,7 @@ Connector.startInternal()
 <br>
 <br>
 
-`initializeConnectionLatch()`의 역할은 단순합니다. `max-connections` 설정 값을 적용하는 것입니다. `max-connections` 값은 Tomcat이 동시에 처리 가능한 최대 커넥션의 개수를 의미합니다.
+`initializeConnectionLatch()`의 역할은 단순합니다. `max-connections` 설정값을 적용하는 것입니다. `max-connections` 값은 Tomcat이 동시에 처리 가능한 최대 커넥션의 개수를 의미합니다. 이 값을 설정할 때는 `LimitLatch`를 활용하는데, 잠시 후에 이것이 어떻게 활용되는지 알아보겠습니다.
 
 <img width="700" alt="initialize_connection_latch" src="https://github.com/user-attachments/assets/c025e975-405c-4c75-ae40-52c08ce22f80" />
 
@@ -114,7 +114,12 @@ Connector.startInternal()
 <br>
 <br>
 
-위 코드에서 `countUpOrAwaitConnection()`과 `serverSocketAccept()`가 중요합니다. 첫 번째로 `countUpOrAwaitConnection()`은 클라이언트의 연결 요청이 `max-connections` 값을 초과하지 않는지 체크합니다. 만약 초과 시 `Acceptor` 쓰레드가 대기 상태에 있게 됩니다.
+위 코드에서 `countUpOrAwaitConnection()`과 `serverSocketAccept()`가 중요합니다. 첫 번째로 `countUpOrAwaitConnection()`은 클라이언트의 연결 요청이 `max-connections` 값을 초과하지 않는지 체크합니다. 내부적으로는 `LimitLatch`를 사용하는데, 이는 동시에 활성화될 수 있는 작업이나 연결의 최대 개수를 제한하는 동기화 메커니즘을 제공하는 것입니다. 마치 정해진 수만큼만 출입을 허용하는 문의 빗장(Latch)과 같은 역할을 한다고 이해하시면 됩니다. 그래서 `LimitLatch.countUpOrAwait()`를 호출하고, 만약 현재 카운터 값이 설정된 한계값(여기서는 `max-connections`)보다 작으면 카운터를 1 증가시키고, 이미 한계값에 도달했다면 해당 스레드는 다른 스레드가 작업을 완료하고 카운터를 감소시킬 때까지 대기 상태에 들어갑니다. 즉, `Acceptor` 쓰레드가 대기 상태에 있는 것입니다.
+
+<img width="579" alt="count_up_or_await_connection" src="https://github.com/user-attachments/assets/f8cd740f-905d-44c2-b473-f35bf4b20fd7" />
+
+<br>
+<br>
 
 그리고 두 번째는 `serverSocketAccept()`인데, `Acceptor` 쓰레드의 주요 작업이라고 볼 수 있습니다. 이 메서드를 더 깊이 들어가 보면 아래와 같이 `ServerSocketChannel.accept()`를 찾을 수 있습니다. 이 안에서는 실제 소켓 처리 작업을 실행하는 메서드(`implAccept`)가 호출되고, 이 역시 JNI를 통해 C/C++로 구현된 메서드를 호출합니다. 즉, `accept queue`에서 대기하고 있는 TCP 커넥션을 가져오는 작업을 진행하는 것입니다.
 
