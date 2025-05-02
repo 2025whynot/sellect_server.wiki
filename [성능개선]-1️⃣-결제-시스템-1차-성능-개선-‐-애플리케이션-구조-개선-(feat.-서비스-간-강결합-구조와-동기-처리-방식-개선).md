@@ -303,8 +303,8 @@ public void approvePayment(Long pid, String token) {
     
 
 ### 성능 테스트 전/후 결과 비교 그래프
+![개선1차](https://github.com/user-attachments/assets/4c023079-16c2-479f-8e97-4309ddca443c)
 
-![로직 개선 (이벤트 리스너 도입 전 후 차이 그래프)](https://github.com/user-attachments/assets/609035f1-6320-4393-9c1b-6ef5408b98c6)
 
 - 평균 응답 시간 (mean) 기준
     - 개선 전 : 3000
