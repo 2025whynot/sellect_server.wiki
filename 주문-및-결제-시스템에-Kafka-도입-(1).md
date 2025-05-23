@@ -305,7 +305,6 @@ private void decrementStockQuantity(final Long orderId) {
 
 >[이미지 출처] https://www.c-sharpcorner.com/article/microservices-architecture-pattern-saga 
 <br>
-<br>
 
 그러면 저희 요구사항에도 이것을 한 번 적용해보겠습니다. 우선 트랜잭션 간에 문제가 생길 수 있는 부분을 단순하게 체크해보면 다음과 같습니다.
 
