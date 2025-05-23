@@ -60,8 +60,6 @@ Kafka를 도입하면 여러 방면으로 좋은 점이야 많겠지만, 중요�
 @Service
 @RequiredArgsConstructor
 public class OrderService {
-
-	// ...
 	
     private final PaymentService paymentService;
 
@@ -69,16 +67,14 @@ public class OrderService {
     public PayReadyResponse prepareOrder(...) { // 주문 준비
         
         // ... (주문 조회, 주문 검증, 쿠폰 적용 등) ...
-        
-	    return paymentService.preparePayment(...); // 결제 준비
+        	    
+        return paymentService.preparePayment(...); // 결제 준비
     }
 }
 
 @Service
 @RequiredArgsConstructor
 public class PaymentService {
-
-	// ...
 
     @Transactional
     public PayReadyResponse preparePayment(...) { // 결제 준비
@@ -99,14 +95,12 @@ Kakfa를 활용할 때도 이 해결 방식과 크게 다르지 않습니다. �
 @RequiredArgsConstructor
 public class OrderService {
 
-	// ...
-
     @Transactional
     public void prepareOrder(...) {
         
         // ... (주문 조회, 주문 검증, 쿠폰 적용 등) ...
         
-		kafkaProducer.produce("order-ready", orderReadyMessage); // 주문 준비 이벤트 발행
+        kafkaProducer.produce("order-ready", orderReadyMessage); // 주문 준비 이벤트 발행
     }
 }
 
@@ -114,9 +108,8 @@ public class OrderService {
 @RequiredArgsConstructor  
 public class KafkaPaymentListener {  
 
-	// ...
 
-	// 주문 준비 이벤트 구독 -> 결제 준비 로직 실행
+    // 주문 준비 이벤트 구독 -> 결제 준비 로직 실행
     @KafkaListener(topics = "order-ready", groupId = "pay-ready-group")  
     public void handleOrderReadyMessage(OrderReadyMessage message) {  
         paymentService.preparePayment(...);  
@@ -163,27 +156,23 @@ public class KafkaPaymentListener {
 @Service
 @RequiredArgsConstructor
 public class OrderService {
-
-	// ...
 	
     private final PaymentService paymentService;
 
     @Transactional
     public PayApproveResponse completeOrder(...) { // 주문 완료
-
-		paymentService.validatePayment(...) // 결제 검증
+		
+        paymentService.validatePayment(...) // 결제 검증
 		
         // ... (주문 조회, 주문 검증, 주문 항목 조회, 재고 수량 차감 등) ...
         
-	    return paymentService.approvePayment(...); // 결제 승인
+	return paymentService.approvePayment(...); // 결제 승인
     }
 }
 
 @Service
 @RequiredArgsConstructor
 public class PaymentService {
-
-	// ...
 
     @Transactional
     public PayApproveResponse approvePayment(...) { // 결제 승인
@@ -206,34 +195,30 @@ public class PaymentService {
 @RequiredArgsConstructor
 public class PaymentService {
 
-	// ...
-
     @Transactional
     public void initPaymentApproval(...) {
         
         // ... (결제 검증) ...
-        
-		kafkaProducer.produce("payment-approval-init", paymentApprovalInitMessage); // 결제 승인 시작 이벤트 발행
+
+        kafkaProducer.produce("payment-approval-init", paymentApprovalInitMessage); // 결제 승인 시작 이벤트 발행
     }
 
-	@Transactional
-	public void approvePayment(...) {
-		// ... (결제 승인 처리, 카카오페이 API 서버로 결제 승인 요청 등)
-	}
+    @Transactional
+    public void approvePayment(...) {
+        // ... (결제 승인 처리, 카카오페이 API 서버로 결제 승인 요청 등)
+    }
 }
 
 @Service
 @RequiredArgsConstructor
 public class OrderService {
 
-	// ...
-
     @Transactional
     public void completeOrder(...) {
         
         // ... (주문 조회, 주문 검증, 주문 항목 조회, 재고 수량 차감 등) ...
         
-		kafkaProducer.produce("order-complete", orderCompleteMessage); // 주문 완료 이벤트 발행
+        kafkaProducer.produce("order-complete", orderCompleteMessage); // 주문 완료 이벤트 발행
     }
 }
 
@@ -241,9 +226,7 @@ public class OrderService {
 @RequiredArgsConstructor  
 public class KafkaOrderListener {  
 
-	// ...
-
-	// 결제 승인 시작 이벤트 구독 -> 주문 완료 로직 실행 (컨슈머 인스턴스)
+    // 결제 승인 시작 이벤트 구독 -> 주문 완료 로직 실행 (컨슈머 인스턴스)
     @KafkaListener(topics = "payment-approval-init", groupId = "order-complete-group")  
     public void handlePaymentApprovalInitMessage(PaymentApprovalInitMessage message) {  
         orderService.completeOrder(...); // -> 동시성 이슈 발생 가능 (임계 구역)
@@ -256,9 +239,7 @@ public class KafkaOrderListener {
 @RequiredArgsConstructor  
 public class KafkaPaymentListener {  
   
-    // ...
-
-	// 주문 완료 이벤트 구독 -> 결제 승인 로직 실행
+    // 주문 완료 이벤트 구독 -> 결제 승인 로직 실행
     @KafkaListener(topics = "order-complete", groupId = "pay-approve-group")  
     public void handleOrderCompleteMessage(OrderCompleteMessage message) {  
         paymentService.approvePayment(...);
