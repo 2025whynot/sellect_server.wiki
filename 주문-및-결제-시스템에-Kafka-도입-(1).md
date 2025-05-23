@@ -313,6 +313,12 @@ private void decrementStockQuantity(final Long orderId) {
 
 그래서 이를 극복하기 위해 이른바 **Saga 패턴**이라는 것을 적용해볼 수 있습니다. Saga 패턴에 대한 내용은 [<Pattern:Saga>](https://microservices.io/patterns/data/saga.html)에서 자세히 소개하고 있습니다. 요약하자면 개별 트랜잭션을 순차적으로 실행하다가 문제가 발생하면 현재 트랜잭션뿐만 아니라 이전 트랜잭션들의 작업 내용에 대해서도 롤백하는 "**보상 트랜잭션**"을 수행하도록 하는 것입니다.
 
+<img width=600 src="https://www.c-sharpcorner.com/article/microservices-architecture-pattern-saga/Images/1.%20Flow.PNG" />
+
+>[이미지 출처] https://www.c-sharpcorner.com/article/microservices-architecture-pattern-saga 
+<br>
+<br>
+
 그러면 저희 요구사항에도 이것을 한 번 적용해보겠습니다. 우선 트랜잭션 간에 문제가 생길 수 있는 부분을 단순하게 체크해보면 다음과 같습니다.
 
 1. "payment-approval-init(결제 승인 시작)" 메시지 전송 시 일시적인 네트워크 장애 발생
