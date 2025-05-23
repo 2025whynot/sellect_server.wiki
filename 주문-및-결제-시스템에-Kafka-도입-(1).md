@@ -299,7 +299,7 @@ private void decrementStockQuantity(final Long orderId) {
 
 기존에는 결제 승인 API가 호출될 때 OrderService를 기점으로 DB 트랜잭션이 하나로 유지되었습니다. 다시 말해 외부 API 호출을 제외하고는 모든 작업을 DB 내부에서 한 번에 처리할 수 있었다는 뜻입니다. 하지만 Kafka를 도입하면서 이러한 작업이 비동기 이벤트를 매개로 분리되고, 하나의 트랜잭션이 여러 트랜잭션으로 나뉘게 되었습니다. 그리고 그 트랜잭션들은 서로 네트워크로 통신을 하게 되었습니다. 그렇기 때문에 현재 수정된 구조는 네트워크 장애가 발생하거나 후속 이벤트를 처리하는 과정에서 예외가 발생하는 경우에 이전까지 작업한 모든 트랜잭션들에 대해서 롤백을 할 수 없는 구조입니다.
 
-그래서 이를 극복하기 위해 이른바 **Saga 패턴**이라는 것을 적용해볼 수 있습니다. Saga 패턴에 대한 내용은 [<Pattern:Saga>](https://microservices.io/patterns/data/saga.html)에서 자세히 소개하고 있습니다. 요약하자면 개별 트랜잭션을 순차적으로 실행하다가 문제가 발생하면 현재 트랜잭션뿐만 아니라 이전 트랜잭션들의 작업 내용에 대해서도 롤백하는 "**보상 트랜잭션**"을 수행하도록 하는 것입니다.
+그래서 이를 극복하기 위해 이른바 **Saga 패턴**이라는 것을 적용해볼 수 있습니다. Saga 패턴에 대한 내용은 [<Pattern: Saga>](https://microservices.io/patterns/data/saga.html)에서 자세히 소개하고 있습니다. 요약하자면 개별 트랜잭션을 순차적으로 실행하다가 문제가 발생하면 현재 트랜잭션뿐만 아니라 이전 트랜잭션들의 작업 내용에 대해서도 롤백하는 "**보상 트랜잭션**"을 수행하도록 하는 것입니다.
 
 <img width=600 src="https://www.c-sharpcorner.com/article/microservices-architecture-pattern-saga/Images/1.%20Flow.PNG" />
 
