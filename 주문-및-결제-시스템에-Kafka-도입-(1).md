@@ -83,7 +83,7 @@ public class PaymentService {
 }
 ```
 
-현재는 요구사항이 복잡하지 않아서 큰 문제가 없을 수도 있겠지만, 이러한 구조는 OrderService가 PaymentService의 관심사에 대해서도 알고 있어야 하기 때문에 결제 도메인에서의 변경 사항이 주문 도메인으로 전파될 수 있다는 잠재적인 문제가 있습니다. 그래서 [<서비스 간 강결합 구조와 동기 처리 방식 개선>](https://github.com/2025whynot/sellect_server/wiki/%5B%EC%84%B1%EB%8A%A5%EA%B0%9C%EC%84%A0%5D-%EA%B2%B0%EC%A0%9C-%EC%8B%9C%EC%8A%A4%ED%85%9C-%EC%9E%A5%EC%95%A0-%ED%95%B4%EA%B2%B0%EA%B8%B0-%E2%80%90--1.-%EC%84%9C%EB%B9%84%EC%8A%A4-%EA%B0%84-%EA%B0%95%EA%B2%B0%ED%95%A9-%EA%B5%AC%EC%A1%B0%EC%99%80-%EB%8F%99%EA%B8%B0-%EC%B2%98%EB%A6%AC-%EB%B0%A9%EC%8B%9D-%EA%B0%9C%EC%84%A0)에서는 이 문제를 `@EventListener`를 통해서 해결했었습니다. 
+현재는 요구사항이 복잡하지 않아서 큰 문제가 없을 수도 있겠지만, 이러한 구조는 OrderService가 PaymentService의 관심사에 대해서도 알고 있어야 하기 때문에 결제 도메인에서의 변경 사항이 주문 도메인으로 전파될 수 있다는 잠재적인 문제가 있습니다. 그래서 [<서비스 간 강결합 구조와 동기 처리 방식 개선>](https://github.com/2025whynot/sellect_server/wiki/%5B%EC%84%B1%EB%8A%A5%EA%B0%9C%EC%84%A0%5D-%EA%B2%B0%EC%A0%9C-%EC%8B%9C%EC%8A%A4%ED%85%9C-%EC%9E%A5%EC%95%A0-%ED%95%B4%EA%B2%B0%EA%B8%B0-%E2%80%90--1.-%EC%84%9C%EB%B9%84%EC%8A%A4-%EA%B0%84-%EA%B0%95%EA%B2%B0%ED%95%A9-%EA%B5%AC%EC%A1%B0%EC%99%80-%EB%8F%99%EA%B8%B0-%EC%B2%98%EB%A6%AC-%EB%B0%A9%EC%8B%9D-%EA%B0%9C%EC%84%A0)에서는 이 문제를 `ApplicationEvent`를 통해서 해결했었습니다. 
 
 Kakfa를 활용할 때도 이 해결 방식과 크게 다르지 않습니다. 애플리케이션 내부에서 관리하던 이벤트를 외부 시스템으로 옮길 뿐입니다. 그래서 결제 준비 API 호출 시에 OrderService는 주문 준비 로직만 실행하고, 그 이후로는 "**주문 준비(order-ready)**"를 했다는 이벤트(혹은 메시지)만 발행하면 됩니다. 그리고 해당 이벤트를 구독하고 있는 컨슈머(**pay-ready-group**)가 이를 받아서 처리하는데, 이 때는 결제 준비에 대한 로직이 실행될 것입니다. 이 과정을 아래 코드처럼 나타낼 수 있습니다.
 
