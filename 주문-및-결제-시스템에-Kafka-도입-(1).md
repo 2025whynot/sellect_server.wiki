@@ -49,6 +49,11 @@ Kafka를 도입하면 여러 방면으로 좋은 점이야 많겠지만, 중요�
 6. 카카오페이 API 응답 내용을 payment 테이블에 저장 
 7. 결제 URL 반환
 
+<img width=600 src="https://github.com/user-attachments/assets/821129d5-c459-4d8c-b615-5c0deba845d6" />
+
+<br>
+<br>
+
 이 과정에서 1\~3은 **OrderService**에서 실행되는 것이고, 4\~7은 **PaymentService**에서 실행되는 것입니다. 그래서 기존 로직은 아래 코드처럼 OrderService가 PaymentService를 의존하고 있는 구조였습니다. 
 
 ```java
@@ -136,7 +141,7 @@ public class KafkaPaymentListener {
 
 ### 2. 결제 승인
 
-다음으로 결제 승인 API에 Kafka를 어떻게 적용했는지 알아보겠습니다. 결제 승인 API가 호출이 되면 다음과 같은 흐름의 로직이 실행됩니다.
+다음으로 결제 승인 API에 Kafka를 어떻게 적용했는지 알아보겠습니다. 결제 승인 API가 호출(유저가 QR 결제를 진행할 때)이 되면 다음과 같은 흐름의 로직이 실행됩니다.
 
 1. 결제 조회 (payment 테이블 조회)
 2. 결제 검증 (요청 유저가 결제 소유자인지 확인)
